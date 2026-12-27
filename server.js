@@ -70,13 +70,9 @@ async function getPayment(paymentId) {
   return data;
 }
 
-// Accueil
+// Accueil : afficher la boutique
 app.get("/", (req, res) => {
-  res.json({
-    service: "ABSAM AGRO SHOP",
-    status: "Pi payment server ready",
-    network: "TESTNET"
-  });
+  res.sendFile(__dirname + "/index.html");
 });
 
 // Contrôle de santé
