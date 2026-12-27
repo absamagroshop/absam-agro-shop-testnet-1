@@ -372,7 +372,87 @@ WhatsApp : +229 01 66 12 14 51
   <p>Commerce en ligne – Bénin</p>
   <p>Merci de votre confiance !</p>
 </footer>
+<script>
+const PI_BACKEND =
+"https://absam-agro-shop-testnet.onrender.com";
 
+async function payerPowerBank() {
+  try {
+    if (!window.Pi) {
+      alert("Ouvre la boutique dans Pi Browser.");
+      return;
+    }
+
+    const auth = await Pi.authenticate(
+      ["payments"],
+      function(payment) {
+        console.log("Paiement incomplet :", payment);
+      }
+    );
+
+    Pi.createPayment({
+      amount: 0.10,
+      memo: "Achat Power Bank - ABSAM AGRO SHOP",
+      metadata: {
+        product: "Power Bank"
+      }
+    }, {
+      onReadyForServerApproval: async function(paymentId) {
+        const response = await fetch(
+          PI_BACKEND + "/api/payments/approve",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + auth.accessToken
+            },
+            body: JSON.stringify({ paymentId })
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Erreur d'approbation du paiement");
+        }
+      },
+
+      onReadyForServerCompletion: async function(paymentId, txid) {
+        const response = await fetch(
+          PI_BACKEND + "/api/payments/complete",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + auth.accessToken
+            },
+            body: JSON.stringify({ paymentId, txid })
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.error || "Confirmation échouée");
+        }
+
+        alert("Paiement Pi confirmé avec succès !");
+      },
+
+      onCancel: function(paymentId) {
+        alert("Paiement annulé.");
+      },
+
+      onError: function(error) {
+        alert("Erreur : " + error.message);
+        console.error(error);
+      }
+    });
+
+  } catch (error) {
+    console.error(error);
+    alert("Erreur de paiement : " + error.message);
+  }
+}
+</script>
 </body>
     </html>
     
