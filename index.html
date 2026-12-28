@@ -173,7 +173,10 @@ footer {
 </style>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <script>
-  Pi.init({ version: "2.0", sandbox: true });
+  window.piSdkReady = Pi.init({
+  version: "2.0",
+  sandbox: true
+});
 </script>
 </head>
 
@@ -382,8 +385,8 @@ async function payerPowerBank() {
       alert("Ouvre la boutique dans Pi Browser.");
       return;
     }
-
-    const auth = await Pi.authenticate(
+await window.piSdkReady;
+const auth = await Pi.authenticate(
       ["payments"],
       function(payment) {
         console.log("Paiement incomplet :", payment);
